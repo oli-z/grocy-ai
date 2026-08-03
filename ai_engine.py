@@ -7,12 +7,13 @@ from models import AIResponseSchema, RecipeResponseSchema, ReceiptAnalysisSchema
 from prompts import WARNING_SYSTEM_PROMPT, WARNING_USER_PROMPT, RECIPE_SYSTEM_PROMPT, RECIPE_USER_PROMPT, RECEIPT_SYSTEM_PROMPT
 
 class AIEngine:
-    def __init__(self, grocy_client, cache, ai_model: str, base_url: str = None, api_key: str = None):
+    def __init__(self, grocy_client, cache, ai_model: str, base_url: str = None, api_key: str = None, cache_duration: int = 3600):
         self.grocy = grocy_client
         self.cache = cache
         self.ai_model = ai_model
         self.base_url = base_url
         self.api_key = api_key
+        self.cache_duration = cache_duration
 
     def analyze_receipt(self, base64_image: str) -> dict:
         fields_needed = ["id", "name"]
@@ -75,7 +76,7 @@ class AIEngine:
             response_data.warnings.sort(key=lambda x: x.warning_severity, reverse=True)
             
             # In den Cache schreiben
-            self.cache.set(cache_key, response_data, expire=3600)
+            self.cache.set(cache_key, response_data, expire=self.cache_duration)
             return response_data
 
         except Exception as e:
@@ -108,7 +109,7 @@ class AIEngine:
             )
             
             response_data = RecipeResponseSchema.model_validate_json(response.choices[0].message.content)
-            self.cache.set(cache_key, response_data, expire=3600)
+            self.cache.set(cache_key, response_data, expire=self.cache_duration)
             return response_data
 
         except Exception as e:

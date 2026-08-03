@@ -17,7 +17,8 @@ def generate_html_report():
     logging.info("Starte Generierung des Dashboards...")
     
     LLM_AI_MODEL = get_config("LLM_AI_MODEL")
-    engine = AIEngine(grocy_client=grocy, cache=cache, ai_model=LLM_AI_MODEL)
+    cache_duration = int(get_config("CACHE_DURATION", 3600) or 3600)
+    engine = AIEngine(grocy_client=grocy, cache=cache, ai_model=LLM_AI_MODEL, cache_duration=cache_duration)
     
     warnings_data = engine.get_recommendations()
     recipes_data = engine.get_recipes()
@@ -45,7 +46,8 @@ def generate_html_report():
 
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
-engine = AIEngine(grocy_client=grocy, cache=cache, ai_model=get_config("LLM_AI_MODEL"), base_url=get_config("LLM_BASE_URL"), api_key=get_config("LLM_API_KEY"))
+cache_duration = int(get_config("CACHE_DURATION", 3600) or 3600)
+engine = AIEngine(grocy_client=grocy, cache=cache, ai_model=get_config("LLM_AI_MODEL"), base_url=get_config("LLM_BASE_URL"), api_key=get_config("LLM_API_KEY"), cache_duration=cache_duration)
 
 # @app.get("/")
 # async def dashboard(request: Request, refresh: bool = False):
